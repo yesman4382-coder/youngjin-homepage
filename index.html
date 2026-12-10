@@ -37,6 +37,22 @@
   footer { background: #13203a; color: #aab3c5; padding: 40px 0; font-size: 14px; }
   footer strong { color: #fff; }
   @media (max-width: 720px) { nav { display: none; } .hero h1 { font-size: 30px; } }
+  .auth-btn { margin-left: 22px; background: #fff; color: #0b3d91; border: none; padding: 7px 16px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  .user-info { margin-left: 22px; font-size: 14px; display: none; align-items: center; gap: 10px; }
+  .user-info.on { display: inline-flex; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; }
+  .modal.open { display: flex; }
+  .modal-box { background: #fff; color: #222; width: 360px; max-width: 92%; border-radius: 12px; padding: 32px 28px; position: relative; }
+  .modal-box h2 { font-size: 22px; color: #0b3d91; text-align: center; margin-bottom: 20px; }
+  .modal-close { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888; }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 14px; margin-bottom: 6px; color: #444; }
+  .field input { width: 100%; padding: 11px 12px; border: 1px solid #ccd; border-radius: 6px; font-size: 15px; }
+  .submit { width: 100%; padding: 12px; background: #0b3d91; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
+  .switch { text-align: center; font-size: 14px; margin-top: 16px; color: #555; }
+  .switch a { color: #0b3d91; font-weight: 700; cursor: pointer; }
+  .msg { font-size: 13px; color: #c0392b; min-height: 18px; margin-top: 10px; text-align: center; }
+  .logout-btn { background: transparent; color: #fff; border: 1px solid #fff; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
 </style>
 </head>
 <body>
@@ -51,6 +67,11 @@
       <a href="#notice">공지사항</a>
       <a href="#contact">오시는 길</a>
     </nav>
+    <button class="auth-btn" id="openLogin">로그인</button>
+    <div class="user-info" id="userInfo">
+      <span id="userEmail"></span>
+      <button class="logout-btn" id="logoutBtn">로그아웃</button>
+    </div>
   </div>
 </header>
 
@@ -130,6 +151,122 @@
     <p>본 페이지는 예시용으로 만들어졌으며, 공식 홈페이지가 아닙니다.</p>
   </div>
 </footer>
+
+<!-- 로그인 모달 -->
+<div class="modal" id="authModal">
+  <div class="modal-box">
+    <button class="modal-close" id="closeModal" aria-label="닫기">&times;</button>
+    <h2 id="authTitle">로그인</h2>
+    <form id="authForm">
+      <div class="field">
+        <label for="email">이메일</label>
+        <input type="email" id="email" required placeholder="example@youngjin.ac.kr">
+      </div>
+      <div class="field">
+        <label for="password">비밀번호</label>
+        <input type="password" id="password" required minlength="6" placeholder="6자 이상">
+      </div>
+      <div class="field" id="nameField" style="display:none">
+        <label for="name">이름</label>
+        <input type="text" id="name" placeholder="이름">
+      </div>
+      <button type="submit" class="submit" id="submitBtn">로그인</button>
+    </form>
+    <div class="msg" id="authMsg"></div>
+    <div class="switch">
+      <span id="switchText">계정이 없으신가요?</span>
+      <a id="switchMode">회원가입</a>
+    </div>
+  </div>
+</div>
+
+<script>
+/*
+ * 인증 모듈 (Supabase 연동 전 임시 구현)
+ * 지금은 브라우저 localStorage에 저장하는 데모 방식입니다.
+ * Supabase 연동 시 아래 Auth 객체의 signIn / signUp / signOut / getUser 내부만
+ * supabase-js 호출로 바꾸면 됩니다. 화면 코드는 그대로 둡니다.
+ *
+ *   const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+ *   signIn  -> supabase.auth.signInWithPassword({ email, password })
+ *   signUp  -> supabase.auth.signUp({ email, password, options: { data: { name } } })
+ *   signOut -> supabase.auth.signOut()
+ *   getUser -> supabase.auth.getUser()
+ */
+const Auth = {
+  key: 'youngjin_demo_users',
+  session: 'youngjin_demo_session',
+  users() { return JSON.parse(localStorage.getItem(this.key) || '{}'); },
+  async signUp(email, password, name) {
+    const users = this.users();
+    if (users[email]) throw new Error('이미 가입된 이메일입니다.');
+    users[email] = { password, name };
+    localStorage.setItem(this.key, JSON.stringify(users));
+    return this.signIn(email, password);
+  },
+  async signIn(email, password) {
+    const u = this.users()[email];
+    if (!u || u.password !== password) throw new Error('이메일 또는 비밀번호가 올바르지 않습니다.');
+    localStorage.setItem(this.session, JSON.stringify({ email, name: u.name }));
+    return { email, name: u.name };
+  },
+  async signOut() { localStorage.removeItem(this.session); },
+  async getUser() { return JSON.parse(localStorage.getItem(this.session) || 'null'); }
+};
+
+const $ = (id) => document.getElementById(id);
+let mode = 'login';
+
+function setMode(next) {
+  mode = next;
+  const isLogin = mode === 'login';
+  $('authTitle').textContent = isLogin ? '로그인' : '회원가입';
+  $('submitBtn').textContent = isLogin ? '로그인' : '가입하기';
+  $('nameField').style.display = isLogin ? 'none' : 'block';
+  $('switchText').textContent = isLogin ? '계정이 없으신가요?' : '이미 계정이 있으신가요?';
+  $('switchMode').textContent = isLogin ? '회원가입' : '로그인';
+  $('authMsg').textContent = '';
+}
+
+function openModal() { $('authModal').classList.add('open'); $('email').focus(); }
+function closeModal() { $('authModal').classList.remove('open'); $('authForm').reset(); $('authMsg').textContent = ''; }
+
+function renderUser(user) {
+  const logged = !!user;
+  $('openLogin').style.display = logged ? 'none' : 'inline-block';
+  $('userInfo').classList.toggle('on', logged);
+  if (logged) $('userEmail').textContent = (user.name || user.email) + ' 님';
+}
+
+$('openLogin').addEventListener('click', () => { setMode('login'); openModal(); });
+$('closeModal').addEventListener('click', closeModal);
+$('authModal').addEventListener('click', (e) => { if (e.target.id === 'authModal') closeModal(); });
+$('switchMode').addEventListener('click', () => setMode(mode === 'login' ? 'signup' : 'login'));
+
+$('authForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  const name = $('name').value.trim();
+  $('authMsg').style.color = '#c0392b';
+  try {
+    const user = mode === 'login'
+      ? await Auth.signIn(email, password)
+      : await Auth.signUp(email, password, name);
+    renderUser(user);
+    closeModal();
+  } catch (err) {
+    $('authMsg').textContent = err.message;
+  }
+});
+
+$('logoutBtn').addEventListener('click', async () => {
+  await Auth.signOut();
+  renderUser(null);
+});
+
+(async () => { renderUser(await Auth.getUser()); })();
+</script>
 
 </body>
 </html>
