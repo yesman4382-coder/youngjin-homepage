@@ -43,7 +43,6 @@
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; }
   .modal.open { display: flex; }
   .modal-box { background: #fff; color: #222; width: 360px; max-width: 92%; border-radius: 12px; padding: 32px 28px; position: relative; }
-  .modal-box h2 { font-size: 22px; color: #0b3d91; text-align: center; margin-bottom: 20px; }
   .modal-close { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888; }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 14px; margin-bottom: 6px; color: #444; }
@@ -52,6 +51,10 @@
   .submit:disabled { opacity: .6; cursor: default; }
   .msg { font-size: 13px; color: #c0392b; min-height: 18px; margin-top: 10px; text-align: center; }
   .logout-btn { background: transparent; color: #fff; border: 1px solid #fff; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid #e3e6ee; }
+  .tab { flex: 1; background: none; border: none; padding: 10px 4px; font-size: 14px; color: #888; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tab.on { color: #0b3d91; font-weight: 700; border-bottom-color: #0b3d91; }
+  .hint { font-size: 12px; color: #777; margin-top: 12px; text-align: center; line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -151,46 +154,81 @@
   </div>
 </footer>
 
-<!-- 로그인 모달 -->
+<!-- 인증 모달 -->
 <div class="modal" id="authModal">
   <div class="modal-box">
     <button class="modal-close" id="closeModal" aria-label="닫기">&times;</button>
-    <h2>로그인</h2>
+    <div class="tabs">
+      <button type="button" class="tab on" data-mode="login">로그인</button>
+      <button type="button" class="tab" data-mode="signup">회원가입</button>
+      <button type="button" class="tab" data-mode="reset">비밀번호 찾기</button>
+    </div>
     <form id="authForm">
       <div class="field">
         <label for="loginId">아이디</label>
-        <input type="text" id="loginId" required placeholder="아이디" autocomplete="username">
+        <input type="text" id="loginId" required placeholder="4자 이상" autocomplete="username">
       </div>
-      <div class="field">
-        <label for="password">비밀번호</label>
-        <input type="password" id="password" required placeholder="비밀번호" autocomplete="current-password">
+      <div class="field" id="nameField" style="display:none">
+        <label for="name">이름</label>
+        <input type="text" id="name" placeholder="가입 시 입력한 이름" autocomplete="name">
+      </div>
+      <div class="field" id="pwField">
+        <label for="password" id="pwLabel">비밀번호</label>
+        <input type="password" id="password" required placeholder="6자 이상" autocomplete="current-password">
+      </div>
+      <div class="field" id="pw2Field" style="display:none">
+        <label for="password2">비밀번호 확인</label>
+        <input type="password" id="password2" placeholder="비밀번호를 한 번 더 입력" autocomplete="new-password">
       </div>
       <button type="submit" class="submit" id="submitBtn">로그인</button>
     </form>
     <div class="msg" id="authMsg"></div>
+    <p class="hint" id="hint"></p>
   </div>
 </div>
 
 <script>
 /*
- * Supabase 로그인 연동
- * - app_users 테이블과 app_login() 함수를 사용합니다 (비밀번호 검증은 DB에서 수행).
- * - 브라우저에는 publishable key만 둡니다. service_role/secret key는 절대 넣지 마세요.
+ * Supabase 연동 (로그인 / 회원가입 / 비밀번호 찾기)
+ * - 모든 검증과 비밀번호 해시 처리는 DB 함수(app_login, app_signup, app_reset_password)에서 합니다.
+ * - 브라우저에는 publishable key만 둡니다. service_role/secret key는 넣지 마세요.
  */
 const SUPABASE_URL = 'https://yrhsuzgqvdsbzyrdlnjs.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_tin49G8XDpMlRZqaqjsDpA_esPSUgR_';
 const SESSION_KEY = 'youngjin_session';
 
-async function login(loginId, password) {
-  const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/app_login', {
+async function rpc(fn, body) {
+  const res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
     method: 'POST',
     headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ p_login_id: loginId, p_password: password })
+    body: JSON.stringify(body)
   });
-  if (!res.ok) throw new Error('로그인 서버에 연결하지 못했습니다. (' + res.status + ')');
-  const rows = await res.json();
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = (data && (data.message || data.hint)) || ('서버 오류 (' + res.status + ')');
+    throw new Error(msg);
+  }
+  return data;
+}
+
+async function login(loginId, password) {
+  const rows = await rpc('app_login', { p_login_id: loginId, p_password: password });
   if (!rows.length) throw new Error('아이디 또는 비밀번호가 올바르지 않습니다.');
-  const user = { id: rows[0].id, loginId: rows[0].login_id, name: rows[0].name };
+  return saveSession(rows[0]);
+}
+
+async function signup(loginId, password, name) {
+  const rows = await rpc('app_signup', { p_login_id: loginId, p_password: password, p_name: name });
+  return saveSession(rows[0]);
+}
+
+async function resetPassword(loginId, name, newPassword) {
+  const ok = await rpc('app_reset_password', { p_login_id: loginId, p_name: name, p_new_password: newPassword });
+  if (!ok) throw new Error('아이디와 이름이 일치하는 계정을 찾지 못했습니다.');
+}
+
+function saveSession(row) {
+  const user = { id: row.id, loginId: row.login_id, name: row.name };
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
   return user;
 }
@@ -199,8 +237,29 @@ function logout() { sessionStorage.removeItem(SESSION_KEY); }
 function currentUser() { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); }
 
 const $ = (id) => document.getElementById(id);
+let mode = 'login';
 
-function openModal() { $('authModal').classList.add('open'); $('loginId').focus(); }
+const MODES = {
+  login:  { btn: '로그인', pw: '비밀번호', pwPh: '비밀번호', pwAc: 'current-password', name: false, pw2: false, hint: '' },
+  signup: { btn: '가입하기', pw: '비밀번호', pwPh: '6자 이상', pwAc: 'new-password', name: true, pw2: true, hint: '' },
+  reset:  { btn: '새 비밀번호 설정', pw: '새 비밀번호', pwPh: '6자 이상', pwAc: 'new-password', name: true, pw2: true, hint: '가입 시 입력한 아이디와 이름이 맞으면 새 비밀번호로 바꿀 수 있어요. (이메일 발송 없이 바로 변경하는 방식입니다)' }
+};
+
+function setMode(next) {
+  mode = next;
+  const m = MODES[next];
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.mode === next));
+  $('submitBtn').textContent = m.btn;
+  $('pwLabel').textContent = m.pw;
+  $('password').placeholder = m.pwPh;
+  $('password').autocomplete = m.pwAc;
+  $('nameField').style.display = m.name ? 'block' : 'none';
+  $('pw2Field').style.display = m.pw2 ? 'block' : 'none';
+  $('hint').textContent = m.hint;
+  $('authMsg').textContent = '';
+}
+
+function openModal(next) { setMode(next || 'login'); $('authModal').classList.add('open'); $('loginId').focus(); }
 function closeModal() { $('authModal').classList.remove('open'); $('authForm').reset(); $('authMsg').textContent = ''; }
 
 function renderUser(user) {
@@ -210,19 +269,41 @@ function renderUser(user) {
   if (logged) $('userEmail').textContent = (user.name || user.loginId) + ' 님';
 }
 
-$('openLogin').addEventListener('click', openModal);
+$('openLogin').addEventListener('click', () => openModal('login'));
 $('closeModal').addEventListener('click', closeModal);
 $('authModal').addEventListener('click', (e) => { if (e.target.id === 'authModal') closeModal(); });
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => setMode(t.dataset.mode)));
 
 $('authForm').addEventListener('submit', async (e) => {
   e.preventDefault();
-  $('submitBtn').disabled = true;
+  const loginId = $('loginId').value.trim();
+  const pw = $('password').value;
+  const pw2 = $('password2').value;
+  const name = $('name').value.trim();
   $('authMsg').textContent = '';
+
+  if ((mode === 'signup' || mode === 'reset') && pw !== pw2) {
+    $('authMsg').style.color = '#c0392b';
+    $('authMsg').textContent = '비밀번호 확인이 일치하지 않습니다.';
+    return;
+  }
+  $('submitBtn').disabled = true;
   try {
-    const user = await login($('loginId').value.trim(), $('password').value);
-    renderUser(user);
-    closeModal();
+    if (mode === 'login') {
+      renderUser(await login(loginId, pw));
+      closeModal();
+    } else if (mode === 'signup') {
+      renderUser(await signup(loginId, pw, name));
+      closeModal();
+    } else {
+      await resetPassword(loginId, name, pw);
+      setMode('login');
+      $('loginId').value = loginId;
+      $('authMsg').style.color = '#1e7e34';
+      $('authMsg').textContent = '비밀번호가 변경되었어요. 새 비밀번호로 로그인해 주세요.';
+    }
   } catch (err) {
+    $('authMsg').style.color = '#c0392b';
     $('authMsg').textContent = err.message;
   } finally {
     $('submitBtn').disabled = false;
