@@ -43,18 +43,55 @@
   .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 100; }
   .modal.open { display: flex; }
   .modal-box { background: #fff; color: #222; width: 360px; max-width: 92%; border-radius: 12px; padding: 32px 28px; position: relative; }
+  .modal-box h2 { font-size: 22px; color: #0b3d91; text-align: center; margin-bottom: 20px; }
   .modal-close { position: absolute; top: 10px; right: 14px; background: none; border: none; font-size: 24px; cursor: pointer; color: #888; }
   .field { margin-bottom: 14px; }
   .field label { display: block; font-size: 14px; margin-bottom: 6px; color: #444; }
   .field input { width: 100%; padding: 11px 12px; border: 1px solid #ccd; border-radius: 6px; font-size: 15px; }
   .submit { width: 100%; padding: 12px; background: #0b3d91; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px; }
-  .submit:disabled { opacity: .6; cursor: default; }
+  .switch { text-align: center; font-size: 14px; margin-top: 16px; color: #555; }
+  .switch a { color: #0b3d91; font-weight: 700; cursor: pointer; }
   .msg { font-size: 13px; color: #c0392b; min-height: 18px; margin-top: 10px; text-align: center; }
   .logout-btn { background: transparent; color: #fff; border: 1px solid #fff; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
   .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid #e3e6ee; }
   .tab { flex: 1; background: none; border: none; padding: 10px 4px; font-size: 14px; color: #888; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tab.on { color: #0b3d91; font-weight: 700; border-bottom-color: #0b3d91; }
   .hint { font-size: 12px; color: #777; margin-top: 12px; text-align: center; line-height: 1.5; }
+  [hidden] { display: none !important; }
+  .board-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .btab { background: #fff; border: 1px solid #cdd5e4; color: #0b3d91; padding: 9px 18px; border-radius: 20px; cursor: pointer; font-size: 15px; }
+  .btab.on { background: #0b3d91; color: #fff; border-color: #0b3d91; }
+  .board-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .board-head h3 { font-size: 22px; color: #0b3d91; }
+  .write-btn, .pv-actions button, .cmt-act button, .cmt-form button, .pager button, .link-btn { background: #0b3d91; color: #fff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .pv-actions button.danger, .cmt-act button.danger { background: #c0392b; }
+  .pv-actions button#pfCancel, .pv-actions button.ghost { background: #fff; color: #0b3d91; border: 1px solid #0b3d91; }
+  .link-btn { background: none; color: #0b3d91; padding: 0; margin-bottom: 14px; }
+  .board-table { width: 100%; background: #fff; border-collapse: collapse; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,.06); font-size: 15px; }
+  .board-table th, .board-table td { padding: 12px 14px; border-bottom: 1px solid #eee; text-align: center; }
+  .board-table th { background: #eef3fb; color: #0b3d91; }
+  .board-table td.t { text-align: left; }
+  .board-table td.t a { color: #222; cursor: pointer; }
+  .board-table td.t a:hover { color: #0b3d91; text-decoration: underline; }
+  .pager { display: flex; justify-content: center; gap: 6px; margin-top: 18px; flex-wrap: wrap; }
+  .pager button.on { background: #13203a; }
+  .post-card { background: #fff; border-radius: 10px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .post-card h3 { font-size: 22px; color: #0b3d91; margin-bottom: 8px; }
+  .post-card h4 { font-size: 17px; margin: 28px 0 12px; }
+  .pv-meta { font-size: 13px; color: #888; margin-bottom: 18px; }
+  .pv-content { white-space: pre-wrap; font-size: 15px; line-height: 1.7; min-height: 80px; padding-bottom: 18px; border-bottom: 1px solid #eee; }
+  .pv-actions { display: flex; gap: 8px; margin: 16px 0; }
+  .post-card textarea, .cmt-form textarea, .reply-box textarea { width: 100%; padding: 10px 12px; border: 1px solid #ccd; border-radius: 6px; font-size: 15px; font-family: inherit; }
+  .post-card textarea { min-height: 200px; }
+  .cmt { border-top: 1px solid #f0f0f0; padding: 12px 0; }
+  .cmt-meta { font-size: 13px; color: #888; }
+  .cmt-body { white-space: pre-wrap; margin: 4px 0 6px; font-size: 15px; }
+  .cmt-act { display: flex; gap: 6px; }
+  .cmt-act button { padding: 4px 10px; font-size: 12px; }
+  .reply-box { margin-top: 8px; display: grid; gap: 6px; }
+  .cmt-form { display: grid; gap: 8px; margin-top: 16px; }
+  .cmt-form button { justify-self: end; }
+  .empty { color: #888; font-size: 14px; padding: 12px 0; }
 </style>
 </head>
 <body>
@@ -67,6 +104,7 @@
       <a href="#departments">학과안내</a>
       <a href="#admission">입학안내</a>
       <a href="#notice">공지사항</a>
+      <a href="#board">게시판</a>
       <a href="#contact">오시는 길</a>
     </nav>
     <button class="auth-btn" id="openLogin">로그인</button>
@@ -131,6 +169,51 @@
       <div><span>2027학년도 신입생 모집 안내</span><span class="date">2026.12.01</span></div>
       <div><span>동계 방학 행정실 운영 시간 안내</span><span class="date">2026.12.05</span></div>
       <div><span>장학금 신청 접수 안내</span><span class="date">2026.12.08</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt-bg" id="board">
+  <div class="wrap">
+    <h2>게시판</h2>
+    <p class="sub">로그인한 회원은 자유게시판에 글과 댓글을 남길 수 있어요</p>
+    <div class="board-tabs" id="boardTabs"></div>
+
+    <div id="listView">
+      <div class="board-head"><h3 id="boardTitle"></h3><button class="write-btn" id="writeBtn" hidden>글쓰기</button></div>
+      <table class="board-table">
+        <thead><tr><th>제목</th><th style="width:120px">작성자</th><th style="width:170px">작성일</th><th style="width:70px">댓글</th></tr></thead>
+        <tbody id="postRows"></tbody>
+      </table>
+      <div class="pager" id="pager"></div>
+    </div>
+
+    <div id="postView" class="post-card" hidden>
+      <button class="link-btn" id="pvBack">← 목록으로</button>
+      <h3 id="pvTitle"></h3>
+      <div class="pv-meta" id="pvMeta"></div>
+      <div class="pv-content" id="pvContent"></div>
+      <div class="pv-actions">
+        <button id="pvEdit" hidden>수정</button>
+        <button id="pvDelete" class="danger" hidden>삭제</button>
+      </div>
+      <h4>댓글</h4>
+      <div id="commentList"></div>
+      <div id="commentForm" class="cmt-form" hidden>
+        <textarea id="newComment" rows="3" maxlength="1000" placeholder="댓글을 입력하세요"></textarea>
+        <button type="button" id="commentSubmit">댓글 등록</button>
+      </div>
+      <p class="hint" id="commentLoginHint">댓글을 쓰려면 로그인하세요.</p>
+    </div>
+
+    <div id="postForm" class="post-card" hidden>
+      <h3 id="pfHeading"></h3>
+      <div class="field"><label for="pfTitle">제목</label><input type="text" id="pfTitle" maxlength="200"></div>
+      <div class="field"><label for="pfContent">내용</label><textarea id="pfContent"></textarea></div>
+      <div class="pv-actions">
+        <button type="button" id="pfSave">저장</button>
+        <button type="button" id="pfCancel" class="ghost">취소</button>
+      </div>
     </div>
   </div>
 </section>
@@ -240,15 +323,16 @@ const $ = (id) => document.getElementById(id);
 let mode = 'login';
 
 const MODES = {
-  login:  { btn: '로그인', pw: '비밀번호', pwPh: '비밀번호', pwAc: 'current-password', name: false, pw2: false, hint: '' },
-  signup: { btn: '가입하기', pw: '비밀번호', pwPh: '6자 이상', pwAc: 'new-password', name: true, pw2: true, hint: '' },
-  reset:  { btn: '새 비밀번호 설정', pw: '새 비밀번호', pwPh: '6자 이상', pwAc: 'new-password', name: true, pw2: true, hint: '가입 시 입력한 아이디와 이름이 맞으면 새 비밀번호로 바꿀 수 있어요. (이메일 발송 없이 바로 변경하는 방식입니다)' }
+  login:  { title: '로그인', btn: '로그인', pw: '비밀번호', pwPh: '비밀번호', pwAc: 'current-password', name: false, pw2: false, hint: '' },
+  signup: { title: '회원가입', btn: '가입하기', pw: '비밀번호', pwPh: '6자 이상', pwAc: 'new-password', name: true, pw2: true, hint: '' },
+  reset:  { title: '비밀번호 찾기', btn: '새 비밀번호 설정', pw: '새 비밀번호', pwPh: '6자 이상', pwAc: 'new-password', name: true, pw2: true, hint: '가입 시 입력한 아이디와 이름이 맞으면 새 비밀번호로 바꿀 수 있어요. (이메일 발송 없이 바로 변경하는 방식입니다)' }
 };
 
 function setMode(next) {
   mode = next;
   const m = MODES[next];
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.mode === next));
+  $('authTitle') && ($('authTitle').textContent = m.title);
   $('submitBtn').textContent = m.btn;
   $('pwLabel').textContent = m.pw;
   $('password').placeholder = m.pwPh;
@@ -283,7 +367,6 @@ $('authForm').addEventListener('submit', async (e) => {
   $('authMsg').textContent = '';
 
   if ((mode === 'signup' || mode === 'reset') && pw !== pw2) {
-    $('authMsg').style.color = '#c0392b';
     $('authMsg').textContent = '비밀번호 확인이 일치하지 않습니다.';
     return;
   }
@@ -291,9 +374,11 @@ $('authForm').addEventListener('submit', async (e) => {
   try {
     if (mode === 'login') {
       renderUser(await login(loginId, pw));
+      memPw = pw; refreshCurrent();
       closeModal();
     } else if (mode === 'signup') {
       renderUser(await signup(loginId, pw, name));
+      memPw = pw; refreshCurrent();
       closeModal();
     } else {
       await resetPassword(loginId, name, pw);
@@ -310,9 +395,252 @@ $('authForm').addEventListener('submit', async (e) => {
   }
 });
 
-$('logoutBtn').addEventListener('click', () => { logout(); renderUser(null); });
+$('logoutBtn').addEventListener('click', () => { logout(); memPw = null; renderUser(null); refreshCurrent(); });
 
 renderUser(currentUser());
+
+/* ===== 게시판 ===== */
+const PAGE_SIZE = 10;
+let boards = [];
+let bState = { slug: 'free', page: 1 };
+let curPost = null;
+let editingId = null;
+let memPw = null; // 메모리에만 보관 (저장소에 저장하지 않음)
+
+function el(tag, attrs, text) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function fmtDate(s) {
+  return new Date(s).toLocaleString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+function showOnly(id) {
+  ['listView', 'postView', 'postForm'].forEach(v => $(v).hidden = (v !== id));
+}
+function errMsg(e) { return e && e.message ? e.message : '오류가 발생했습니다.'; }
+
+// 작성·수정·삭제 시 본인 확인용 자격 정보
+async function authCall(fn, extra) {
+  const u = currentUser();
+  if (!u) throw new Error('로그인이 필요합니다.');
+  if (!memPw) {
+    const pw = prompt('본인 확인을 위해 비밀번호를 입력하세요.');
+    if (!pw) throw new Error('비밀번호 확인이 취소되었습니다.');
+    memPw = pw;
+  }
+  try {
+    return await rpc(fn, Object.assign({ p_login_id: u.loginId, p_password: memPw }, extra));
+  } catch (e) {
+    if (String(e.message).includes('로그인 정보')) memPw = null;
+    throw e;
+  }
+}
+
+async function loadBoards() {
+  boards = await rpc('app_board_list', {});
+  if (!boards.find(b => b.slug === bState.slug) && boards.length) bState = { slug: boards[0].slug, page: 1 };
+  renderTabs();
+}
+
+function renderTabs() {
+  const box = $('boardTabs');
+  box.replaceChildren();
+  boards.forEach(b => {
+    const t = el('button', { class: 'btab' + (b.slug === bState.slug ? ' on' : ''), type: 'button' }, b.name);
+    t.onclick = () => { bState = { slug: b.slug, page: 1 }; curPost = null; showList(); };
+    box.append(t);
+  });
+}
+
+async function showList() {
+  showOnly('listView');
+  const b = boards.find(x => x.slug === bState.slug);
+  if (!b) return;
+  $('boardTitle').textContent = b.name;
+  $('writeBtn').hidden = !(currentUser() && b.write_role === 'member');
+  renderTabs();
+  try {
+    const rows = await rpc('app_post_list', { p_board_slug: bState.slug, p_page: bState.page });
+    const total = rows.length ? rows[0].total_count : 0;
+    const tb = $('postRows');
+    tb.replaceChildren();
+    if (!rows.length) {
+      const tr = el('tr'); const td = el('td', { colspan: '4', class: 'empty' }, '게시글이 없습니다.');
+      tr.append(td); tb.append(tr);
+    }
+    rows.forEach(r => {
+      const tr = el('tr');
+      const a = el('a', {}, r.title);
+      a.onclick = () => showPost(r.id);
+      tr.append(el('td', { class: 't' })); tr.lastChild.append(a);
+      tr.append(el('td', {}, r.author), el('td', {}, fmtDate(r.created_at)), el('td', {}, String(r.comment_count)));
+      tb.append(tr);
+    });
+    const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const pg = $('pager');
+    pg.replaceChildren();
+    for (let i = 1; i <= pages; i++) {
+      const btn = el('button', { type: 'button', class: i === bState.page ? 'on' : '' }, String(i));
+      btn.onclick = () => { bState.page = i; showList(); };
+      pg.append(btn);
+    }
+  } catch (e) { alert(errMsg(e)); }
+}
+
+async function showPost(id) {
+  try {
+    const [p] = await rpc('app_post_get', { p_post_id: id });
+    if (!p) { alert('글을 찾을 수 없습니다.'); return showList(); }
+    const comments = await rpc('app_comment_list', { p_post_id: id });
+    curPost = id;
+    showOnly('postView');
+    $('pvTitle').textContent = p.title;
+    $('pvMeta').textContent = p.author + ' · ' + fmtDate(p.created_at) + (p.updated_at !== p.created_at ? ' (수정됨)' : '');
+    $('pvContent').textContent = p.content;
+    const u = currentUser();
+    const mine = !!u && u.id === p.user_id;
+    $('pvEdit').hidden = !mine;
+    $('pvDelete').hidden = !mine;
+    $('pvEdit').onclick = () => showForm(p);
+    $('pvDelete').onclick = () => deletePost(p.id);
+    $('pvBack').onclick = () => { curPost = null; showList(); };
+    $('commentForm').hidden = !u;
+    $('commentLoginHint').hidden = !!u;
+    $('commentSubmit').onclick = submitComment;
+    renderComments(comments, u);
+  } catch (e) { alert(errMsg(e)); }
+}
+
+function renderComments(list, u) {
+  const box = $('commentList');
+  box.replaceChildren();
+  const kids = {};
+  list.forEach(c => { const k = c.parent_id == null ? 'root' : String(c.parent_id); (kids[k] = kids[k] || []).push(c); });
+  const walk = (key, depth) => {
+    (kids[key] || []).forEach(c => { box.append(commentNode(c, depth, u)); walk(String(c.id), depth + 1); });
+  };
+  walk('root', 0);
+  if (!list.length) box.append(el('p', { class: 'empty' }, '아직 댓글이 없습니다.'));
+}
+
+function commentNode(c, depth, u) {
+  const div = el('div', { class: 'cmt' });
+  div.style.marginLeft = (depth * 24) + 'px';
+  div.append(el('div', { class: 'cmt-meta' }, c.author + ' · ' + fmtDate(c.created_at) + (c.updated_at !== c.created_at ? ' (수정됨)' : '')));
+  const body = el('div', { class: 'cmt-body' }, c.content);
+  div.append(body);
+  const acts = el('div', { class: 'cmt-act' });
+  if (u) {
+    const r = el('button', { type: 'button' }, '답글');
+    r.onclick = () => toggleReply(div, c.id);
+    acts.append(r);
+  }
+  if (u && u.id === c.user_id) {
+    const e = el('button', { type: 'button' }, '수정');
+    e.onclick = () => editComment(c, body);
+    const d = el('button', { type: 'button', class: 'danger' }, '삭제');
+    d.onclick = () => deleteComment(c.id);
+    acts.append(e, d);
+  }
+  div.append(acts);
+  return div;
+}
+
+function toggleReply(div, parentId) {
+  const old = div.querySelector('.reply-box');
+  if (old) { old.remove(); return; }
+  const box = el('div', { class: 'reply-box' });
+  const ta = el('textarea', { rows: '2', maxlength: '1000', placeholder: '답글을 입력하세요' });
+  const ok = el('button', { type: 'button' }, '답글 등록');
+  ok.style.justifySelf = 'end';
+  ok.onclick = async () => {
+    if (!ta.value.trim()) return alert('내용을 입력하세요.');
+    try { await authCall('app_comment_create', { p_post_id: curPost, p_parent_id: parentId, p_content: ta.value }); showPost(curPost); }
+    catch (e) { alert(errMsg(e)); }
+  };
+  box.append(ta, ok);
+  div.append(box);
+  ta.focus();
+}
+
+function editComment(c, body) {
+  const ta = el('textarea', { rows: '3', maxlength: '1000' });
+  ta.value = c.content;
+  const save = el('button', { type: 'button' }, '저장');
+  const cancel = el('button', { type: 'button' }, '취소');
+  const wrap = el('div', { class: 'reply-box' });
+  wrap.append(ta, save, cancel);
+  body.replaceWith(wrap);
+  cancel.onclick = () => wrap.replaceWith(body);
+  save.onclick = async () => {
+    if (!ta.value.trim()) return alert('내용을 입력하세요.');
+    try { await authCall('app_comment_update', { p_comment_id: c.id, p_content: ta.value }); showPost(curPost); }
+    catch (e) { alert(errMsg(e)); }
+  };
+}
+
+async function deleteComment(id) {
+  if (!confirm('이 댓글을 삭제할까요? 이 댓글의 답글도 함께 삭제됩니다.')) return;
+  try { await authCall('app_comment_delete', { p_comment_id: id }); showPost(curPost); }
+  catch (e) { alert(errMsg(e)); }
+}
+
+async function submitComment() {
+  const ta = $('newComment');
+  if (!ta.value.trim()) return alert('댓글 내용을 입력하세요.');
+  try {
+    await authCall('app_comment_create', { p_post_id: curPost, p_parent_id: null, p_content: ta.value });
+    ta.value = '';
+    showPost(curPost);
+  } catch (e) { alert(errMsg(e)); }
+}
+
+function showForm(p) {
+  editingId = p ? p.id : null;
+  $('pfHeading').textContent = p ? '글 수정' : '글쓰기';
+  $('pfTitle').value = p ? p.title : '';
+  $('pfContent').value = p ? p.content : '';
+  showOnly('postForm');
+}
+
+$('writeBtn').addEventListener('click', () => {
+  if (!currentUser()) return openModal('login');
+  showForm(null);
+});
+
+$('pfCancel').addEventListener('click', () => { editingId ? showPost(editingId) : showList(); });
+
+$('pfSave').addEventListener('click', async () => {
+  const title = $('pfTitle').value.trim();
+  const content = $('pfContent').value;
+  if (!title) return alert('제목을 입력하세요.');
+  try {
+    if (editingId) {
+      await authCall('app_post_update', { p_post_id: editingId, p_title: title, p_content: content });
+      showPost(editingId);
+    } else {
+      const id = await authCall('app_post_create', { p_board_slug: bState.slug, p_title: title, p_content: content });
+      bState.page = 1;
+      showPost(id);
+    }
+  } catch (e) { alert(errMsg(e)); }
+});
+
+async function deletePost(id) {
+  if (!confirm('이 글을 완전히 삭제할까요? 댓글도 함께 삭제되며 되돌릴 수 없습니다.')) return;
+  try { await authCall('app_post_delete', { p_post_id: id }); curPost = null; showList(); }
+  catch (e) { alert(errMsg(e)); }
+}
+
+function refreshCurrent() {
+  if ($('postForm').hidden === false) return;
+  if (curPost) showPost(curPost); else showList();
+}
+
+loadBoards().then(showList).catch(e => alert(errMsg(e)));
+
 </script>
 
 </body>
